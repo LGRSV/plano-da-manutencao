@@ -906,24 +906,23 @@ function renderDetail(){
    '<dl class="kv"><dt>Previsão de instalação</dt><dd><b>'+esc(dmy(t.agI))+'</b></dd><dt>Previsão de retirada</dt><dd>'+esc(dmy(t.agR))+'</dd><dt>Circuito</dt><dd>'+esc(t.circ)+'</dd><dt>Potência</dt><dd>'+fmt(t.kva,1)+' kVA · '+esc(t.vprim)+' kV / '+esc(t.vsec)+' V</dd>'+
    '<dt>Corrente nominal</dt><dd>'+fmt(t.inom,1)+' A</dd><dt>Instalação</dt><dd>'+esc(t.inst)+'</dd><dt>Equipe</dt><dd>'+esc(RESP[t.resp])+'</dd>'+
    '<dt>Coordenadas</dt><dd>'+t.lat.toFixed(6)+', '+t.lon.toFixed(6)+' · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+t.lat+','+t.lon+'">abrir no Google Maps</a></dd></dl>'+
-   '<form id="frm" novalidate><div class="row"><div class="fld"><label for="mData">Data da medição</label><input type="date" id="mData" value="'+esc(m.data||"")+'"></div>'+
-   '<div class="fld"><label for="mHora">Hora</label><input type="time" id="mHora" value="'+esc(m.hora||"")+'"></div></div>'+
+   '<form id="frm" novalidate><div class="fld"><label for="mData">Data da medição</label><input type="date" id="mData" value="'+esc(m.data||"")+'"></div>'+
    '<div class="row3"><div class="fld"><label for="mA">Fase A (A)</label><input id="mA" inputmode="decimal" value="'+v(m.a)+'"></div>'+
    '<div class="fld"><label for="mB">Fase B (A)</label><input id="mB" inputmode="decimal" value="'+v(m.b)+'"></div>'+
    '<div class="fld"><label for="mC">Fase C (A)</label><input id="mC" inputmode="decimal" value="'+v(m.c)+'"></div>'+
-   '<div class="fld"><label for="mN">Neutro (A)</label><input id="mN" inputmode="decimal" value="'+v(m.n)+'"></div></div>'+
+   '</div>'+
    '<div class="calc" id="dCalc"></div>'+
    '<div class="fld"><label for="mObs">Observações</label><input id="mObs" maxlength="300" value="'+esc(m.obs||"")+'"></div>'+
    '<div class="err" id="dErr"></div>'+
    '<div class="acts"><button class="primary" type="submit">Salvar medição</button>'+(MED[t.num]?'<button type="button" class="danger" id="btnDel">Apagar medição</button>':'')+'</div></form>';
-  const read=()=>({data:$("mData").value,hora:$("mHora").value,a:num($("mA").value),b:num($("mB").value),c:num($("mC").value),n:num($("mN").value),obs:$("mObs").value.trim()});
+  const read=()=>({data:$("mData").value,hora:m.hora||"",a:num($("mA").value),b:num($("mB").value),c:num($("mC").value),n:m.n==null?null:m.n,obs:$("mObs").value.trim()});
   const prev=()=>{const r=read();const ok=[r.a,r.b,r.c].every(x=>x===null||(!isNaN(x)&&x>=0));const c=ok?calc(t,r):null;
     $("dCalc").innerHTML='<span>Corrente média: <b>'+(c?fmt(c.med,1)+" A":"-")+'</b></span><span>Corrente máxima: <b>'+(c?fmt(c.max,1)+" A":"-")+'</b></span><span>Carregamento: <b>'+(c?pct(c.car):"-")+'</b></span><span>Desequilíbrio: <b>'+(c?pct(c.des):"-")+'</b></span>';
     const k=c?c.st:"pend";$("dPill").textContent=ST[k].n;$("dPill").style.background=ST[k].c};
-  ["mA","mB","mC","mN"].forEach(id=>$(id).addEventListener("input",prev)); prev();
+  ["mA","mB","mC"].forEach(id=>$(id).addEventListener("input",prev)); prev();
   $("frm").addEventListener("submit",e=>{
     e.preventDefault(); const r=read(), err=$("dErr");
-    for(const [k,lbl] of [["a","Fase A"],["b","Fase B"],["c","Fase C"],["n","Neutro"]]){if(r[k]!==null&&(isNaN(r[k])||r[k]<0)){err.textContent=lbl+": informe um número maior ou igual a zero.";return}}
+    for(const [k,lbl] of [["a","Fase A"],["b","Fase B"],["c","Fase C"]]){if(r[k]!==null&&(isNaN(r[k])||r[k]<0)){err.textContent=lbl+": informe um número maior ou igual a zero.";return}}
     if(r.a===null&&r.b===null&&r.c===null){err.textContent="Informe a corrente de pelo menos uma fase.";return}
     if(!r.data){err.textContent="Informe a data da medição.";return}
     err.textContent=""; MED[t.num]=r; const ok=save(); refresh(); renderDetail(); if(ok)toast("Medição salva: "+t.num+" · "+ST[status(t)].n);
