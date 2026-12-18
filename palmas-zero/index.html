@@ -814,7 +814,12 @@ th{color:var(--muted);font-weight:600}
     <table id="tblResp"></table>
   </section>
   <section class="hint">
-    Carregamento = média das correntes de fase ÷ corrente nominal de BT. Atenção acima de 80%, Sobrecarga acima de 100%. Ícone de transformador: Flaticon. As medições ficam salvas neste navegador; use Exportar e Importar para juntar os lançamentos de aparelhos diferentes.
+    <b>1. Média</b> = (Fase A + Fase B + Fase C) ÷ 3<br>
+    <b>2. Corrente nominal</b> = kVA × 1000 ÷ (√3 × tensão de BT)<br>
+    <b>3. Carregamento</b> = Média ÷ Corrente nominal × 100<br>
+    Até 80% = Normal · acima de 80% = Atenção · acima de 100% = Sobrecarga<br>
+    <b>Exemplo:</b> fases 340, 360 e 380 A → média 360 A. Com nominal de 400 A: 360 ÷ 400 × 100 = 90% → Atenção.<br><br>
+    Ícone de transformador: Flaticon. As medições ficam salvas neste navegador; use Exportar e Importar para juntar os lançamentos de aparelhos diferentes.
   </section>
 </aside>
 <div id="map"></div>
