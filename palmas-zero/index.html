@@ -722,6 +722,10 @@ th{color:var(--muted);font-weight:600}
 .calc{background:#eef2f6;border-radius:6px;padding:7px 9px;font-size:12px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-variant-numeric:tabular-nums}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .hint{font-size:12px;color:var(--muted)}
+.sechd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sechd h2{margin:0}
+.sechd button{padding:2px 8px;font-size:12px}
+#filtBody[hidden]{display:none}
 .err{color:var(--crit);font-size:12px;min-height:16px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#16202b;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2000;max-width:90vw}
 #toast.on{opacity:1}
@@ -795,7 +799,8 @@ th{color:var(--muted);font-weight:600}
     <div id="detail"></div>
   </section>
   <section>
-    <h2>Filtros</h2>
+    <div class="sechd"><h2>Filtros</h2><button type="button" id="btnFilt" aria-expanded="true" aria-controls="filtBody">Ocultar</button></div>
+    <div id="filtBody">
     <div class="fld"><label for="fPrio">Prioridade (demanda)</label><select id="fPrio"><option value="">Todas</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>Sem dado</option></select></div>
     <div class="fld"><label for="fTipo">Tipo</label><select id="fTipo"><option value="">Todos</option><option value="P">Principais (112,5 e 150 kVA)</option><option value="V">Vizinhos casados</option></select></div>
     <div class="fld"><label for="q">Número operativo</label><input id="q" inputmode="numeric" placeholder="Ex.: 5700008122" autocomplete="off"></div>
@@ -807,6 +812,7 @@ th{color:var(--muted);font-weight:600}
     <div class="row">
       <div class="fld"><label for="fDia">Dia da agenda</label><input type="date" id="fDia" min="2027-01-11"></div>
       <div class="fld"><label for="fAcao">Ação no dia</label><select id="fAcao"><option value="">Instalar ou retirar</option><option value="I">Só instalar</option><option value="R">Só retirar</option></select></div>
+    </div>
     </div>
     <div class="fld"><label>Colorir pontos por</label>
       <div class="seg" id="colorBy"><button type="button" data-v="status" class="on">Status</button><button type="button" data-v="resp">Equipe</button><button type="button" data-v="tipo" title="Principais (pais) em ciano e vizinhos casados (filhos) em roxo">Pai/filho</button></div>
@@ -983,6 +989,7 @@ $("btnMarcar").addEventListener("click",()=>{
   L.forEach(t=>{MED[t.num]={data:hoje,hora:"",a:null,b:null,c:null,n:null,obs:"",em:true}});
   const ok=save();refresh();if(sel)renderDetail();if(ok)toast(L.length+" transformadores marcados em medição.");
 });
+$("btnFilt").addEventListener("click",()=>{const b=$("btnFilt"),fb=$("filtBody"),abrir=fb.hidden;fb.hidden=!abrir;b.textContent=abrir?"Ocultar":"Mostrar";b.setAttribute("aria-expanded",String(abrir))});
 $("btnClear").addEventListener("click",()=>{$("q").value="";$("fResp").value="";$("fPot").value="";$("fCirc").value="";$("fTipo").value="";$("fPrio").value="";$("fDia").value="";$("fAcao").value="";Object.keys(statusOn).forEach(k=>statusOn[k]=true);refresh();zoomShown()});
 function zoomShown(){const p=T.filter(t=>layer.hasLayer(t.mk)).map(t=>[t.lat,t.lon]);if(p.length)map.fitBounds(L.latLngBounds(p).pad(.05),{maxZoom:17})}
 $("fResp").innerHTML='<option value="">Todas</option>'+RESP.map((n,i)=>'<option value="'+i+'">'+esc(n)+'</option>').join("");
