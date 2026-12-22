@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><script>(()=>{let e;try{e=localStorage.getItem("palmas_zero_tema")}catch(_){}document.documentElement.dataset.theme=e==="escuro"||e!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})();</script>
 <title>Palmas Zero - Mapa de carregamento</title>
 <style>/* required styles */
 
@@ -668,117 +669,356 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
 <style>
 :root{
-  --ink:#16202b; --muted:#5b6876; --line:#d9dfe6; --bg:#f3f5f8; --panel:#ffffff; --brand:#1f4e78;
+  --ink:#16202b; --muted:#55616e; --line:#dde2e8; --bg:#f4f6f8; --panel:#fff; --brand:#1f4e78; --brand-press:#17405f;
   --pend:#8a94a0; --ok:#1e9e57; --warn:#e08a00; --crit:#d6293e;
   --r1:#2b6fd6; --r2:#8a3fd1; --r3:#0f9b8e;
+  --r-focus:var(--brand);
+  --fill:#eef1f4; --glass:rgba(255,255,255,.86); --blur:saturate(180%) blur(16px);
+  --shadow:0 1px 2px rgba(16,32,48,.08),0 6px 20px rgba(16,32,48,.12);
+  --radius:12px; --radius-s:8px; --ease:cubic-bezier(.22,.8,.3,1);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{font:14px/1.4 "Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
-header{background:var(--brand);color:#fff;padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{font-size:16px;margin:0;font-weight:600}
-header .sub{opacity:.8;font-size:12px}
+body{font:14px/1.45 var(--font);color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+a{color:var(--brand)}
+b{font-weight:600}
+
+/* controles */
+button{font:inherit;font-size:13px;font-weight:500;line-height:1.3;cursor:pointer;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--panel);color:var(--ink);-webkit-tap-highlight-color:transparent;transition:transform .1s var(--ease),background-color .15s var(--ease),box-shadow .15s var(--ease)}
+button:hover{background:var(--fill)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default;color:var(--muted);background:var(--fill)}
+:focus-visible{outline:2px solid var(--r-focus);outline-offset:2px}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button.primary:hover,button.primary:active{background:var(--brand-press)}
+button.danger{color:#b81f33;border-color:transparent;background:transparent}
+button.danger:hover{background:#fdeceb}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+aside input,aside select{font:inherit;width:100%;min-height:36px;padding:6px 10px;border:1px solid #c5ccd5;border-radius:var(--radius-s);background:var(--panel);color:var(--ink)}
+aside input::placeholder{color:#66717d}
+aside input[type=checkbox]{min-height:0;width:18px!important;height:18px;margin:0;accent-color:var(--brand)}
+
+/* cabeçalho */
+header{position:relative;z-index:1600;flex:none;display:flex;align-items:center;gap:4px;min-height:52px;padding:6px 12px 6px 16px;background:var(--glass);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px;line-height:1.25;font-weight:650;letter-spacing:-.01em}
 header .sp{flex:1}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 10px}
-button:hover{background:#eef2f6}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f2b705;outline-offset:1px}
-button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
-button.primary:hover{background:#17405f}
-button.danger{color:var(--crit);border-color:#efc1c7}
-header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
-header button:hover{background:rgba(255,255,255,.14)}
+header button{border-color:transparent;background:transparent;color:var(--brand);white-space:nowrap}
+header button:hover,#btnFiles[aria-expanded=true]{background:var(--fill)}
+.files{position:relative}
+#btnFiles{display:none}
+.menu{display:flex;gap:4px}
+@media (max-width:999px){
+  #btnFiles{display:block}
+  .menu{position:absolute;top:calc(100% + 8px);right:0;z-index:1700;flex-direction:column;gap:2px;min-width:256px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transform-origin:calc(100% - 36px) -8px;opacity:0;transform:scale(.92);visibility:hidden;transition:opacity .18s var(--ease),transform .18s var(--ease),visibility 0s .18s}
+  .menu button{text-align:left;color:var(--ink);min-height:40px}
+  #files.open .menu{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+}
+
+/* estrutura */
 main{flex:1;display:flex;min-height:0}
-aside{width:330px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:14px}
+aside{width:340px;flex:none;overflow:auto;overscroll-behavior:contain;padding:16px;background:var(--panel);border-right:1px solid var(--line)}
+@media (max-width:999px){aside{width:300px}}
+#grab{display:none}
+#panelBody{display:flex;flex-direction:column;gap:24px}
 #map{flex:1;min-width:0;background:#e6eaef}
-h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tile{border:1px solid var(--line);border-radius:8px;padding:7px 9px;text-align:left;background:#fff;display:block;width:100%}
-.tile b{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.1}
-.tile span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
-.tile.off{opacity:.4}
+h2{margin:0 0 8px;font-size:15px;line-height:1.3;font-weight:600;letter-spacing:-.005em}
+.sechd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sechd h2{margin:0}
+.sechd button{min-height:28px;padding:2px 8px;border-color:transparent;color:var(--brand)}
+.hint{font-size:12px;color:var(--muted)}
+.err{font-size:12px;color:#b81f33;min-height:18px;margin-bottom:4px}
+.fld{margin-bottom:12px}
+.fld:last-child{margin-bottom:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#filtBody .row:last-child{grid-template-columns:1fr}
+.search input{min-height:40px;font-size:16px;font-variant-numeric:tabular-nums}
+#legTipo{margin-top:8px}
+#filtBody{margin-bottom:12px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* situação: 2 + 3, sem buraco */
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tile{grid-column:span 2;position:relative;display:block;width:100%;padding:8px;text-align:left;border-radius:var(--radius-s);box-shadow:0 1px 2px rgba(16,32,48,.1)}
+.tile:nth-child(-n+2){grid-column:span 3}
+.tile b{display:block;font-size:22px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
+.tile .dot{position:absolute;top:8px;right:8px;width:8px;height:8px}
+.tile.off{background:var(--fill);border:1px dashed #9aa5b1;box-shadow:none;color:var(--muted)}
+.tile.off b{font-weight:400}
+.tile.off span{text-decoration:line-through}
+.tile.off .dot{background:transparent!important;border:2px solid var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.bar{height:6px;margin:12px 0 6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand)}
+
+/* controle segmentado */
+.seg{display:flex;gap:2px;padding:2px;background:var(--fill);border-radius:10px}
+.seg button{flex:1;min-height:32px;padding:4px 6px;border:0;border-radius:8px;background:transparent}
+.seg button:hover{background:rgba(255,255,255,.6)}
+.seg button.on{background:var(--panel);color:var(--brand);font-weight:600;box-shadow:0 1px 3px rgba(16,32,48,.2)}
+
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 2px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td .dot{width:8px;height:8px}
+
+/* ficha */
+#detail h3{margin:0 0 6px;font-size:26px;line-height:1.15;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#0b0f14}
+.pill[style*="d6293e"],.pill[style*="214, 41, 62"]{color:#fff}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:12px 0 16px;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+aside .row3 input{padding-left:8px;padding-right:4px;font-variant-numeric:tabular-nums}
+#frm .row3+label{display:flex;align-items:center;min-height:32px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;padding:12px;background:var(--fill);border-radius:var(--radius);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calc span{display:flex;flex-direction:column}
+.calc b{font-size:18px;line-height:1.3;color:var(--ink);white-space:nowrap}
+#frm .acts .primary{flex:1;min-height:40px}
+
+/* ajuda */
+.help{border-top:1px solid var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.help summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;cursor:pointer;list-style:none;color:var(--ink);font-weight:600}
+.help summary::-webkit-details-marker{display:none}
+.help summary::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.help[open] summary::after{transform:rotate(225deg)}
+.help p{margin:8px 0}
+.help b{color:var(--ink)}
+
+#toast{position:fixed;left:50%;bottom:24px;z-index:2000;max-width:90vw;width:max-content;padding:10px 16px;background:#16202b;color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);font-size:13px;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+#toast.on{opacity:1}
+
+/* calendário */
+#calWrap{position:fixed;left:0;right:0;bottom:0;top:var(--hh,52px);z-index:1500;overflow:auto;padding:16px;background:var(--bg)}
+.cal{max-width:1100px;margin:0 auto}
+.calbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.calbar h2{min-width:176px;margin:0;font-size:20px;letter-spacing:-.015em;text-align:center}
+.calbar h2::first-letter{text-transform:uppercase}
+.calbar #calPrev,.calbar #calNext{min-width:36px;padding:4px;font-size:20px;line-height:1}
+.calbar .sp{flex:1}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calgrid .dw{padding:2px 0;font-size:12px;font-weight:600;color:var(--muted);text-align:center}
+.cd{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;min-width:0;min-height:88px;padding:6px;text-align:left;font-size:12px;font-weight:400;line-height:1.3;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);color:var(--ink)}
+.cd .n{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:11px;font-size:13px;font-weight:600}
+.cd.out{visibility:hidden}
+.cd.wk{background:var(--fill);color:var(--muted)}
+.cd.fer{background:#fdeceb;border-color:#efc1c7}
+.cd.fer .fn{font-size:12px;line-height:1.2;color:#a81c2f;overflow-wrap:anywhere}
+.cd.has{cursor:pointer;box-shadow:0 1px 2px rgba(16,32,48,.12)}
+.cd.has:hover{border-color:var(--brand)}
+.cd.hoje{outline:2px solid #b98500;outline-offset:1px}
+.cd.on{background:#e8f0f8;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.cd.on .n{background:var(--brand);color:#fff}
+button.cd:focus-visible{outline:2px solid var(--r-focus);outline-offset:3px}
+.cd .cs{padding-left:4px;border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.calday{margin-top:16px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.calday h3{margin:0 0 12px;font-size:17px}
+.calday h4{margin:20px 0 4px;font-size:13px;font-weight:600}
+.per{margin:8px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:32px;padding:4px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.chips button.lnk{min-height:28px;padding:2px 8px;font-size:12px;border:1px solid #7c3aed;background:#f5f3ff;color:#5b21b6}
+
+/* Leaflet */
+.leaflet-container{font-family:var(--font)}
+.leaflet-container .leaflet-bar,.leaflet-container .leaflet-control-layers{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(16,32,48,.12);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--ink)}
+.leaflet-container .leaflet-bar{overflow:hidden}
+.leaflet-container .leaflet-bar a{width:36px;height:36px;line-height:36px;background:transparent;color:var(--brand);border-bottom-color:var(--line)}
+.leaflet-container .leaflet-bar a:hover{background:var(--fill)}
+.leaflet-container .leaflet-bar a:active{background:var(--line)}
+.leaflet-container .leaflet-bar a.leaflet-disabled{color:var(--pend)}
+.leaflet-container a:focus-visible{outline:2px solid var(--r-focus);outline-offset:-2px}
+.leaflet-container .leaflet-control-layers{padding:8px 12px;font-size:13px}
+.leaflet-control-layers label{display:block;margin:0;color:var(--ink)}
+.leaflet-control-layers label span{display:flex;align-items:center;gap:6px;min-height:28px;cursor:pointer}
+.leaflet-container input.leaflet-control-layers-selector{margin:0;top:0;accent-color:var(--brand)}
+.leaflet-container .leaflet-control-scale-line{font-size:12px;background:var(--glass);border-color:var(--muted);color:var(--ink);text-shadow:none}
+.leaflet-container .leaflet-control-attribution{font-size:12px;background:var(--glass);color:var(--ink);padding:2px 8px;border-radius:var(--radius-s) 0 0 0}
+.leaflet-container .leaflet-control-attribution a{color:var(--brand)}
+.leaflet-tooltip{padding:5px 10px;font-size:12px;font-weight:500;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-s);box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+
+/* marcadores */
 .ti{box-sizing:border-box;background:var(--c);border:3px solid var(--c);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .ti img{width:74%;height:74%;display:block;pointer-events:none}
 .ti.sel{border-width:4px;box-shadow:0 0 0 3px #000}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.bar{height:8px;border-radius:4px;background:#e4e8ed;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--brand)}
-label{font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
-aside input,aside select{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
-.fld{margin-bottom:8px}
-table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
-th,td{padding:3px 2px;text-align:right;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--muted);font-weight:600}
-.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{flex:1;border:0;border-radius:0;padding:5px}
-.seg button.on{background:var(--brand);color:#fff}
-#detail{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fbfcfd}
-#detail h3{margin:0 0 2px;font-size:16px;font-variant-numeric:tabular-nums}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:12px;margin:6px 0 8px}
-.kv dt{color:var(--muted)}.kv dd{margin:0}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-size:12px;font-weight:600}
-.calc{background:#eef2f6;border-radius:6px;padding:7px 9px;font-size:12px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-variant-numeric:tabular-nums}
-.acts{display:flex;gap:6px;flex-wrap:wrap}
-.hint{font-size:12px;color:var(--muted)}
-.sechd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.sechd h2{margin:0}
-.sechd button{padding:2px 8px;font-size:12px}
-#filtBody[hidden]{display:none}
-.err{color:var(--crit);font-size:12px;min-height:16px}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#16202b;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2000;max-width:90vw}
-#toast.on{opacity:1}
-.leaflet-control-layers{font:12px "Segoe UI",Arial,sans-serif}
-#calWrap{position:fixed;left:0;right:0;bottom:0;top:var(--hh,52px);background:var(--bg);z-index:1500;overflow:auto;padding:14px}
-#calWrap[hidden]{display:none}
-.cal{max-width:1100px;margin:0 auto}
-.calbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.calbar h2{font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink);margin:0 6px;min-width:150px;text-align:center}
-.calbar h2::first-letter{text-transform:uppercase}
-.calbar .sp{flex:1}
-.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.calgrid .dw{font-size:11px;font-weight:600;color:var(--muted);text-align:center;padding:2px 0}
-.cd{min-height:84px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 5px;text-align:left;display:flex;flex-direction:column;gap:2px;font-size:11px;line-height:1.25}
-.cd .n{font-weight:700;font-size:12px;color:var(--ink)}
-.cd.out{visibility:hidden}
-.cd.wk{background:#eef1f5;color:var(--muted)}
-.cd.fer{background:#fdeceb;border-color:#efc1c7}
-.cd.fer .fn{font-size:10px;color:var(--crit)}
-.cd.hoje{outline:2px solid #f2b705}
-.cd.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
-.cd.has{cursor:pointer}
-.cd .cs{border-left:3px solid var(--c);padding-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.calday{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
-.calday h3{margin:0 0 6px;font-size:15px}
-.calday h4{margin:10px 0 4px;font-size:12px;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:4px}
-.per{font-size:12px;font-weight:600;margin:6px 0 3px;color:var(--muted)}
-.chips button.lnk{border:1.5px solid #7c3aed;color:#5b21b6;background:#f5f3ff;border-radius:6px;cursor:pointer}
-.chips button{padding:2px 7px;font-size:12px;font-variant-numeric:tabular-nums}
-@media (max-width:760px){.cd{min-height:60px;font-size:10px}.cd .cs{padding-left:3px}}
-@media (max-width:760px){
-  main{flex-direction:column}
-  header .sub{display:none}
-  header{padding:6px 10px;gap:6px}
-  header button{padding:4px 8px;font-size:12px}
-  aside{width:auto;border-right:0;border-top:1px solid var(--line);order:2;max-height:52%}
-  #map{order:1;min-height:45%}
-}
 .pz{border-radius:50%;border:3px solid var(--c);box-shadow:0 0 8px var(--c);animation:pzp 1.1s ease-in-out infinite;pointer-events:none}
 @keyframes pzp{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
 .ti.pulse{animation:pzb 1.1s ease-in-out infinite}
 @keyframes pzb{0%,100%{opacity:.35}50%{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  .pz{animation:none;opacity:1;transform:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+  .ti.pulse{animation:none;box-shadow:0 0 0 2px #fff,0 0 0 5px var(--c)}
+  .ti.pulse.sel{box-shadow:0 0 0 3px #000,0 0 0 6px var(--c)}
+  button{transition:none}
+  button:active:not(:disabled){transform:none;filter:brightness(.92)}
+  .menu,#files.open .menu{transform:none}
+}
+@media (prefers-reduced-transparency:reduce){:root{--glass:#fff;--blur:none}}
+@media (prefers-contrast:more){
+  :root{--muted:#2f3a45;--line:#5b6876;--glass:#fff;--blur:none}
+  aside input,aside select{border-color:var(--ink)}
+}
+/* celular e bottom sheet: só <=760px, usa os tokens da visual.css */
+@media (max-width:760px){
+  header{flex-wrap:nowrap;gap:6px;padding:4px max(8px,env(safe-area-inset-right,0px)) 4px max(10px,env(safe-area-inset-left,0px));}
+  header h1{font-size:16px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{min-height:44px;white-space:nowrap;font-size:14px;padding:6px 10px}
+  #files #filesMenu button{min-height:44px}
+  #calWrap .calbar #calPrev,#calWrap .calbar #calNext{min-width:44px}
+
+  main{position:relative;display:flex;flex-direction:column;overflow:clip;min-height:0}
+  main>#map{flex:1;order:0;min-height:0;width:100%;z-index:0}
+  main>aside#panel{position:absolute;left:0;right:0;bottom:0;width:auto;height:92%;max-height:none;min-height:0;order:0;z-index:1100;margin:0;
+    display:flex;flex-direction:column;gap:0;overflow:visible;padding:0 0 env(safe-area-inset-bottom,0px);
+    background:var(--panel,#fff);border:0;border-top:1px solid var(--line,#d9dfe6);border-radius:var(--radius,14px) var(--radius,14px) 0 0;
+    box-shadow:var(--shadow,0 -4px 20px rgba(0,0,0,.18))}
+  main>aside#panel::after{content:"";position:absolute;left:0;right:0;top:100%;height:240px;background:var(--panel,#fff)}
+  aside#panel>#grab{display:flex;align-items:center;justify-content:center;flex:none;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  aside#panel>#grab i{display:block;width:40px;height:5px;border-radius:3px;background:var(--muted,#5b6876);opacity:.45}
+  aside#panel>#grab:active i{opacity:.8}
+  aside#panel>#grab:focus-visible{outline-offset:-4px}
+  aside#panel>#panelBody{flex:none;position:relative;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;margin:0;
+    padding:0 max(12px,env(safe-area-inset-right,0px)) 16px max(12px,env(safe-area-inset-left,0px))}
+  #panelBody>*{flex:none}
+  #panelBody>.search{margin:0;padding-top:0;padding-bottom:0}
+
+  #panel input:not([type=checkbox]),#panel select{font-size:16px;min-height:44px}
+  #panel input[type=checkbox]{width:22px;height:22px;flex:none}
+  #panel label:has(>input[type=checkbox]){min-height:44px;font-size:14px}
+  #panel button:not(#grab),#panel summary,#calWrap button{min-height:44px;min-width:44px}
+  #panel summary{display:flex;align-items:center}
+  #panel .chips button{padding:6px 10px;font-size:14px}
+  #panel .kv a{display:inline-flex;align-items:center;min-height:44px}
+  #detail .row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  #map .leaflet-bar a{width:44px;height:44px;line-height:44px}
+  #map .leaflet-control-layers label{display:flex;align-items:center;min-height:44px;margin:0;color:var(--ink,#16202b);font-size:14px}
+  #map .leaflet-control-attribution,#map .leaflet-control-scale-line{font-size:12px}
+
+  #toast{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto;width:max-content}
+
+  #calWrap{padding:6px max(4px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));overflow-x:hidden}
+  #calWrap .calbar{display:flex;flex-wrap:wrap;gap:4px 6px;margin-bottom:6px}
+  #calWrap .calbar h2{flex:1;min-width:0;margin:0;font-size:16px;white-space:nowrap}
+  #calWrap .calbar .sp{flex:0 0 100%;height:0}
+  #calWrap .calbar #calInfo{flex:1;min-width:0;font-size:12px}
+  #calWrap .calgrid{gap:2px}
+  #calWrap .calgrid .dw{font-size:12px}
+  #calWrap .cd{min-width:0;min-height:64px;padding:3px 2px;gap:2px;font-size:12px;line-height:1.2;overflow:hidden;justify-content:flex-start;align-items:stretch}
+  #calWrap .cd.out{min-height:0}
+  #calWrap .cd .n{font-size:12px}
+  #calWrap .cd .cs{white-space:normal;padding-left:3px;border-left-width:2px;font-size:12px}
+  #calWrap .cd .cs .eq{display:none}
+  #calWrap .cd .fn{font-size:12px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+  #calWrap .calday{padding:10px}
+  #calWrap .chips button{padding:6px 10px;font-size:14px}
+}
+
+/* regras gerais: texto ampliado */
+.kv{grid-template-columns:fit-content(50%) minmax(0,1fr)}
+#panel .tile{min-width:0;overflow-wrap:anywhere}
+#panel .tile span,#panel th:first-child,#panel td:first-child{white-space:normal}
+#panel th,#panel td{overflow-wrap:anywhere}
+#panel .sechd{flex-wrap:wrap}
+
+/* entalhe deitado (viewport-fit=cover) acima de 760px: soma à folga que já existe */
+@media (min-width:761px){
+  header{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}
+  aside{width:calc(340px + env(safe-area-inset-left,0px));padding-left:calc(16px + env(safe-area-inset-left,0px))}
+  #calWrap{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
+  #map .leaflet-right{right:env(safe-area-inset-right,0px)}
+}
+@media (min-width:761px) and (max-width:999px){aside{width:calc(300px + env(safe-area-inset-left,0px))}}
+
+/* tablet e celular deitado: dedo pede 44px */
+@media (min-width:761px) and (pointer:coarse){
+  header button,#files #filesMenu button,#panel button,#calWrap button,#panel summary,#panel input:not([type=checkbox]),#panel select{min-height:44px}
+  header button,#panel button,#calWrap button,#calWrap .calbar #calPrev,#calWrap .calbar #calNext{min-width:44px}
+  #panel summary{display:flex;align-items:center}
+  #panel label:has(>input[type=checkbox]){min-height:44px}
+  #panel input[type=checkbox]{width:22px!important;height:22px}
+  #panel input,#panel select{font-size:16px}
+  #panel #frm .primary{min-height:44px}
+  #panel .kv a{display:inline-flex;align-items:center;min-height:44px}
+  #map .leaflet-bar a{width:44px;height:44px;line-height:44px}
+  #map .leaflet-control-layers label span{min-height:44px}
+}
+
+/* telas de 320px: o título cabe inteiro */
+@media (max-width:360px){
+  header{gap:2px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+  header button{padding-left:6px;padding-right:6px}
+}
+
+/* texto ampliado: os botões do cabeçalho quebram linha em vez de empurrar a página */
+@media (min-width:1000px){header,.menu{flex-wrap:wrap}}
+/* modo escuro: mesma especificidade das regras claras (:where), vence pela ordem */
+:root[data-theme="dark"]{
+  --ink:#e6ebf1; --muted:#a3aebb; --line:#303a46; --bg:#0f141a; --panel:#171d25; --brand:#82bbea; --brand-press:#a4cff2;
+  --fill:#252e39; --ctl:#1e2630; --alto:#232c37; --glass:rgba(35,44,55,.92);
+  --shadow:0 1px 3px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+:where(:root[data-theme="dark"]) button{background:var(--ctl)}
+:where(:root[data-theme="dark"]) button.primary{color:#0b1620}
+:where(:root[data-theme="dark"]) button.danger{color:#ff939e}
+:where(:root[data-theme="dark"]) button.danger:hover{background:#3a1f26}
+:where(:root[data-theme="dark"]) aside input,:where(:root[data-theme="dark"]) aside select{background:var(--ctl);border-color:#404c5a}
+:where(:root[data-theme="dark"]) aside input::placeholder{color:#94a0ae}
+:where(:root[data-theme="dark"]) .sechd button{background:transparent}
+:where(:root[data-theme="dark"]) .sechd button:hover{background:var(--fill)}
+:where(:root[data-theme="dark"]) .menu{background:var(--alto)}
+:where(:root[data-theme="dark"]) .menu button{background:transparent}
+:where(:root[data-theme="dark"]) .menu button:hover{background:var(--fill)}
+:where(:root[data-theme="dark"]) #map{background:#12171d}
+:where(:root[data-theme="dark"]) .err{color:#ff939e}
+:where(:root[data-theme="dark"]) .tile{box-shadow:none}
+:where(:root[data-theme="dark"]) .tile.off{background:transparent;border-color:#5a6674}
+:where(:root[data-theme="dark"]) .seg button:hover{background:rgba(255,255,255,.06)}
+:where(:root[data-theme="dark"]) .seg button.on{background:#35414f;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+:where(:root[data-theme="dark"]) #toast{background:#323d4b;color:var(--ink)}
+:where(:root[data-theme="dark"]) .cd{background:var(--ctl)}
+:where(:root[data-theme="dark"]) .cd.wk{background:transparent}
+:where(:root[data-theme="dark"]) .cd.fer{background:#301c22;border-color:#66343e}
+:where(:root[data-theme="dark"]) .cd.fer .fn{color:#ffa3ac}
+:where(:root[data-theme="dark"]) .cd.hoje{outline-color:#f2b705}
+:where(:root[data-theme="dark"]) .cd.on{background:#1f364d}
+:where(:root[data-theme="dark"]) .cd.on .n{color:#0b1620}
+:where(:root[data-theme="dark"]) .chips button.lnk{background:#2a2142;color:#cbb8ff;border-color:#8b5cf6}
+:where(:root[data-theme="dark"]) .pz-osm{filter:invert(.88) hue-rotate(180deg) saturate(.6) brightness(1.15)}
+:where(:root[data-theme="dark"]) .leaflet-container .leaflet-bar,:where(:root[data-theme="dark"]) .leaflet-container .leaflet-control-layers{border-color:rgba(255,255,255,.14)}
+:where(:root[data-theme="dark"]) .leaflet-tooltip{background:var(--alto)}
+:where(:root[data-theme="dark"]) .leaflet-tooltip-top:before{border-top-color:var(--alto)}
+:where(:root[data-theme="dark"]) .ti.sel{box-shadow:0 0 0 3px #f5f7fa}
+@media (prefers-reduced-motion:reduce){:where(:root[data-theme="dark"]) .ti.pulse.sel{box-shadow:0 0 0 3px #f5f7fa,0 0 0 6px var(--c)}}
+@media (prefers-reduced-transparency:reduce){:root[data-theme="dark"]{--glass:#232c37;--blur:none}}
+@media (prefers-contrast:more){
+  :root[data-theme="dark"]{--muted:#d3dae2;--line:#8d99a7;--glass:#232c37;--blur:none}
+  :where(:root[data-theme="dark"]) aside input,:where(:root[data-theme="dark"]) aside select{border-color:var(--ink)}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>Projeto Palmas Zero</h1><span class="sub">Carregamento dos transformadores de distribuição urbanos, Palmas/TO</span>
+  <h1>Projeto Palmas Zero</h1>
   <span class="sp"></span>
-  <button id="btnCal" title="Calendário com a previsão de instalação e retirada dos medidores">Calendário</button>
-  <button id="btnExport" title="Baixa um CSV com todas as medições, na mesma ordem da planilha">Exportar medições (CSV)</button>
-  <button id="btnKml" title="Baixa um arquivo KML com os pontos coloridos pelo status atual, para abrir no Google Earth">Abrir no Google Earth (KML)</button>
-  <button id="btnImport" title="Junta as medições de um CSV exportado por outro aparelho">Importar medições (CSV)</button>
+  <button type="button" id="btnCal" title="Calendário com a previsão de instalação e retirada dos medidores">Calendário</button>
+  <div class="files" id="files">
+    <button type="button" id="btnFiles" aria-expanded="false" aria-controls="filesMenu">Mais</button>
+    <div class="menu" id="filesMenu">
+      <button type="button" id="btnExport" title="Baixa um CSV com todas as medições, na mesma ordem da planilha">Exportar medições (CSV)</button>
+      <button type="button" id="btnImport" title="Junta as medições de um CSV exportado por outro aparelho">Importar medições (CSV)</button>
+      <button type="button" id="btnKml" title="Baixa um arquivo KML com os pontos coloridos pelo status atual, para abrir no Google Earth">Abrir no Google Earth (KML)</button>
+      <button type="button" id="btnTema">Modo escuro</button>
+    </div>
+  </div>
   <input type="file" id="fileImport" accept=".csv,text/csv" hidden>
 </header>
 <div id="calWrap" hidden role="dialog" aria-label="Calendário de medições"><div class="cal">
@@ -787,23 +1027,34 @@ th{color:var(--muted);font-weight:600}
   <div class="calday" id="calDay"><span class="hint">Toque num dia para ver os transformadores a instalar (I) e a retirar (R).</span></div>
 </div></div>
 <main>
-<aside>
-  <section>
+<aside id="panel" aria-label="Painel">
+  <button type="button" id="grab" aria-label="Abrir ou recolher o painel" aria-expanded="false" aria-controls="panelBody"><i></i></button>
+  <div id="panelBody">
+  <section class="search">
+    <label for="q">Número operativo</label>
+    <input id="q" inputmode="numeric" placeholder="Ex.: 5700008122" autocomplete="off">
+  </section>
+  <section id="detailWrap" hidden>
+    <div class="sechd"><h2>Transformador selecionado</h2><button type="button" id="detClose">Fechar</button></div>
+    <div id="detail"></div>
+  </section>
+  <section id="situacao">
     <h2>Situação</h2>
     <div class="tiles" id="tiles"></div>
     <div class="bar"><i id="prog"></i></div>
     <div class="hint" id="progTxt"></div>
   </section>
-  <section id="detailWrap" hidden>
-    <h2>Transformador selecionado</h2>
-    <div id="detail"></div>
+  <section>
+    <div class="fld"><label>Colorir pontos por</label>
+      <div class="seg" id="colorBy"><button type="button" data-v="status" class="on">Status</button><button type="button" data-v="resp">Equipe</button><button type="button" data-v="tipo" title="Principais (pais) em marrom e vizinhos casados (filhos) em roxo">Pai/filho</button></div>
+      <div id="legTipo" class="hint" hidden><i class="dot" style="background:#8b4513"></i> Principal (pai) &nbsp; <i class="dot" style="background:#7c3aed"></i> Vizinho casado (filho)</div>
+    </div>
   </section>
   <section>
     <div class="sechd"><h2>Filtros</h2><button type="button" id="btnFilt" aria-expanded="true" aria-controls="filtBody">Ocultar</button></div>
     <div id="filtBody">
     <div class="fld"><label for="fPrio">Prioridade (demanda)</label><select id="fPrio"><option value="">Todas</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>Sem dado</option></select></div>
     <div class="fld"><label for="fTipo">Tipo</label><select id="fTipo"><option value="">Todos</option><option value="P">Principais (112,5 e 150 kVA)</option><option value="V">Vizinhos casados</option></select></div>
-    <div class="fld"><label for="q">Número operativo</label><input id="q" inputmode="numeric" placeholder="Ex.: 5700008122" autocomplete="off"></div>
     <div class="row">
       <div class="fld"><label for="fResp">Equipe</label><select id="fResp"></select></div>
       <div class="fld"><label for="fPot">Potência</label><select id="fPot"><option value="">Todas</option><option value="112.5">112,5 kVA</option><option value="150">150 kVA</option></select></div>
@@ -814,24 +1065,23 @@ th{color:var(--muted);font-weight:600}
       <div class="fld"><label for="fAcao">Ação no dia</label><select id="fAcao"><option value="">Instalar ou retirar</option><option value="I">Só instalar</option><option value="R">Só retirar</option></select></div>
     </div>
     </div>
-    <div class="fld"><label>Colorir pontos por</label>
-      <div class="seg" id="colorBy"><button type="button" data-v="status" class="on">Status</button><button type="button" data-v="resp">Equipe</button><button type="button" data-v="tipo" title="Principais (pais) em ciano e vizinhos casados (filhos) em roxo">Pai/filho</button></div>
-      <div id="legTipo" class="hint" hidden><i class="dot" style="background:#8b4513"></i> Principal (pai) &nbsp; <i class="dot" style="background:#7c3aed"></i> Vizinho casado (filho)</div>
-    </div>
     <div class="acts"><button type="button" id="btnHoje" title="Mostra só os transformadores a instalar ou retirar hoje">Agenda de hoje</button><button type="button" id="btnClear">Limpar filtros</button><span class="hint" id="shown"></span></div>
   </section>
   <section>
     <h2>Por equipe</h2>
     <table id="tblResp"></table>
   </section>
-  <section class="hint">
-    <b>1. Média</b> = (Fase A + Fase B + Fase C) ÷ 3<br>
-    <b>2. Corrente nominal</b> = kVA × 1000 ÷ (√3 × tensão de BT)<br>
-    <b>3. Carregamento</b> = Média ÷ Corrente nominal × 100<br>
-    Até 80% = Normal · acima de 80% = Atenção · acima de 100% = Sobrecarga<br>
-    <b>Exemplo:</b> fases 340, 360 e 380 A → média 360 A. Com nominal de 400 A: 360 ÷ 400 × 100 = 90% → Atenção.<br><br>
-    Ícone de transformador: Flaticon. As medições ficam salvas neste navegador; use Exportar e Importar para juntar os lançamentos de aparelhos diferentes.
-  </section>
+  <details class="help">
+    <summary>Como o carregamento é calculado</summary>
+    <p><b>Média</b> = (Fase A + Fase B + Fase C) ÷ 3</p>
+    <p><b>Corrente nominal</b> = kVA × 1000 ÷ (√3 × tensão de BT)</p>
+    <p><b>Carregamento</b> = Média ÷ Corrente nominal × 100</p>
+    <p>Até 80% = Normal · acima de 80% = Atenção · acima de 100% = Sobrecarga</p>
+    <p><b>Exemplo:</b> fases 340, 360 e 380 A, média 360 A. Com nominal de 400 A: 360 ÷ 400 × 100 = 90%, Atenção.</p>
+    <p>As medições ficam salvas neste navegador. Use Exportar e Importar para juntar os lançamentos de aparelhos diferentes.</p>
+    <p>Ícone de transformador: Flaticon.</p>
+  </details>
+  </div>
 </aside>
 <div id="map"></div>
 </main>
@@ -1009,7 +1259,7 @@ function calRender(){
   for(let d=1;d<=nd;d++){
     const iso=y+"-"+pad2(m)+"-"+pad2(d), wd=(ini+d-1)%7, a=A[iso], fer=FER[iso];
     let cs="";
-    if(a)RESP.forEach((n,i)=>{const I=a.I[i].length,R=a.R[i].length;if(I||R)cs+='<div class="cs" style="--c:'+RCOL[i]+'" title="'+esc(n)+'">'+esc(n.replace("ENC MED ","ENC "))+' · I'+I+' R'+R+'</div>'});
+    if(a)RESP.forEach((n,i)=>{const I=a.I[i].length,R=a.R[i].length;if(I||R)cs+='<div class="cs" style="--c:'+RCOL[i]+'" title="'+esc(n)+'">'+'<span class="eq">'+esc(n.replace("ENC MED ","ENC "))+' · </span>I'+I+' R'+R+'</div>'});
     h+='<'+(a?'button type="button" data-d="'+iso+'"':'div')+' class="cd'+(wd>4?" wk":"")+(fer?" fer":"")+(a?" has":"")+(iso===hoje?" hoje":"")+(iso===calDia?" on":"")+'"><span class="n">'+d+'</span>'+(fer?'<span class="fn">'+esc(fer)+'</span>':'')+cs+'</'+(a?'button':'div')+'>';
   }
   $("calGrid").innerHTML=h; calDetail();
@@ -1168,6 +1418,199 @@ let tt; function toast(msg){const el=$("toast");el.textContent=msg;el.classList.
 
 refresh();
 window.__pz={map,T,calc,status,importCSV,toCSV,toKML,select,MED:()=>MED};
+</script>
+<script>
+(()=>{
+"use strict";
+const main=document.querySelector("main"), panel=$("panel"), grab=$("grab"), body=$("panelBody"), mapEl=$("map");
+const mq=matchMedia("(max-width:760px)"), calmo=matchMedia("(prefers-reduced-motion: reduce)");
+// estado do sheet: 0 cheio, 1 meio, 2 recolhido. y = translateY atual (valor na tela), v em px/s
+let st=2, y=0, v=0, raf=0, H=0, mid=0, snaps=[0,0,0], drag=null, arrastou=false, depois=null, antes=null, fichaPend=false;   // antes = altura a restaurar quando o teclado fechar
+
+function medir(){
+  H=panel.offsetHeight;
+  const safe=parseFloat(getComputedStyle(panel).paddingBottom)||0, s=body.querySelector(".search");
+  const col=grab.offsetHeight+s.offsetTop+s.offsetHeight+8+safe;
+  mid=Math.min(H,Math.max(Math.round(main.clientHeight*.48),col+60));
+  snaps=[0,H-mid,H-col];
+}
+function pinta(n){
+  y=n; panel.style.transform="translateY("+n+"px)";
+  const up=Math.max(0,Math.min(H-n,mid));   // atribuição, escala e toast acima do sheet
+  mapEl.querySelectorAll(".leaflet-bottom").forEach(e=>e.style.transform="translateY("+(-up)+"px)");
+}
+function teclado(){const vv=window.visualViewport;return !!vv&&vv.scale<1.1&&innerHeight-vv.height>120&&panel.contains(document.activeElement)}
+// altura da área rolável: termina na borda visível (ou no teclado)
+function ajustaCorpo(movendo){
+  const safe=parseFloat(getComputedStyle(panel).paddingBottom)||0;
+  let h=(movendo?H:H-snaps[st])-grab.offsetHeight-safe;
+  if(!movendo&&teclado()){const vv=visualViewport;h=Math.min(h,vv.offsetTop+vv.height-body.getBoundingClientRect().top)}
+  body.style.height=Math.max(0,h)+"px";
+}
+function para(){cancelAnimationFrame(raf);raf=0}
+function fim(){
+  para(); v=0; pinta(snaps[st]); ajustaCorpo(false);
+  if(st===2)body.scrollTop=0;
+  if(depois){const f=depois;depois=null;f()}
+}
+function ir(n,v0,zeta){
+  para(); medir(); st=Math.max(0,Math.min(2,n)); grab.setAttribute("aria-expanded",String(st<2));
+  if(calmo.matches)return fim();
+  const alvo=snaps[st], w=2*Math.PI/.32; v=v0||0; ajustaCorpo(true);
+  let t0=performance.now();
+  const passo=t=>{
+    let dt=Math.min(.05,Math.max(0,(t-t0)/1000)); t0=t;
+    let p=y;
+    while(dt>0){const h=Math.min(dt,.004);v+=(-w*w*(p-alvo)-2*(zeta||1)*w*v)*h;p+=v*h;dt-=h}
+    if(Math.abs(p-alvo)<.5&&Math.abs(v)<12)return fim();
+    pinta(p); raf=requestAnimationFrame(passo);
+  };
+  raf=requestAnimationFrame(passo);
+}
+
+// ---- arraste na alça ----
+const elastico=o=>o*120*.55/(120+.55*o);
+// quem mexe na alça manda: descarta rolagem até a ficha e restauração pendentes
+const usuario=()=>{depois=null;fichaPend=false;antes=null};
+grab.addEventListener("pointerdown",e=>{
+  if(!mq.matches||!e.isPrimary||e.button>0)return;
+  const movia=!!raf; usuario(); para(); medir(); grab.setPointerCapture(e.pointerId);
+  arrastou=movia;   // segurar no meio da animação não conta como toque
+  drag={id:e.pointerId,y0:e.clientY,base:y,on:movia,h:[[e.timeStamp,e.clientY]]};
+  if(movia)ajustaCorpo(true);
+});
+grab.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.h.push([e.timeStamp,e.clientY]); if(drag.h.length>8)drag.h.shift();
+  if(!drag.on){if(Math.abs(e.clientY-drag.y0)<10)return; drag.on=arrastou=true; drag.y0=e.clientY; ajustaCorpo(true)}
+  let n=drag.base+e.clientY-drag.y0;
+  if(n<snaps[0])n=snaps[0]-elastico(snaps[0]-n); else if(n>snaps[2])n=snaps[2]+elastico(n-snaps[2]);
+  pinta(n);
+});
+function solta(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag; drag=null;
+  if(!d.on)return;   // toque simples: o click resolve
+  const h=d.h.filter(p=>e.timeStamp-p[0]<100), a=h[0], b=h[h.length-1];
+  const vel=e.type==="pointerup"&&h.length>1&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
+  const proj=y+vel*.997/3;   // projeção do momento, d = 0,997
+  const n=snaps.reduce((m,s,i)=>Math.abs(s-proj)<Math.abs(snaps[m]-proj)?i:m,0);
+  ir(n,vel,Math.abs(vel)>200?.8:1);
+}
+grab.addEventListener("pointerup",solta);
+grab.addEventListener("pointercancel",solta);
+grab.addEventListener("click",e=>{
+  if(!mq.matches)return;
+  usuario();
+  if(arrastou&&e.detail){arrastou=false;return}
+  arrastou=false; ir(st===2?1:2);
+});
+grab.addEventListener("keydown",e=>{
+  usuario();
+  const n={ArrowUp:st-1,ArrowDown:st+1,Home:0,End:2}[e.key];
+  if(n!==undefined&&mq.matches){e.preventDefault();ir(n)}
+});
+
+// ---- largura, rotação e teclado virtual ----
+function campoVisivel(){
+  const a=document.activeElement; if(!body.contains(a))return;
+  const r=a.getBoundingClientRect(), b=body.getBoundingClientRect();
+  if(r.bottom>b.bottom-8)body.scrollTop+=r.bottom-b.bottom+8; else if(r.top<b.top+8)body.scrollTop-=b.top+8-r.top;
+}
+function arruma(){
+  map.invalidateSize();
+  if(!mq.matches){
+    para(); drag=null; depois=null; panel.style.transform=body.style.height="";
+    mapEl.querySelectorAll(".leaflet-bottom").forEach(e=>e.style.transform="");
+    return;
+  }
+  if(drag)return;
+  medir(); if(teclado()){if(antes===null)antes=st;st=0}
+  grab.setAttribute("aria-expanded",String(st<2));
+  para(); v=0; pinta(snaps[st]); ajustaCorpo(false); if(document.activeElement.matches("input,select"))campoVisivel();
+}
+const ro=new ResizeObserver(arruma); ro.observe(main); ro.observe(mapEl);
+mq.addEventListener("change",arruma);
+const fichaNoTopo=()=>{body.scrollTop=$("detailWrap").offsetTop};
+function vvMudou(){
+  if(!mq.matches)return;
+  if(teclado()){if(antes===null)antes=st; if(st!==0){depois=campoVisivel;ir(0)}else{ajustaCorpo(false);campoVisivel()}}
+  else if(antes!==null){const n=antes;antes=null;if(fichaPend)depois=fichaNoTopo;fichaPend=false;ir(n)}
+  else if(!raf&&!drag)ajustaCorpo(false);
+}
+if(window.visualViewport){visualViewport.addEventListener("resize",vvMudou);visualViewport.addEventListener("scroll",vvMudou)}
+body.addEventListener("focusin",()=>setTimeout(vvMudou,50));
+
+// Tab com o painel recolhido: abre ao meio para o foco não ficar escondido
+body.addEventListener("focusin",e=>{if(mq.matches&&st===2&&e.target.id!=="q"&&e.target.matches(":focus-visible")){ir(1);if(raf)depois=campoVisivel;else campoVisivel()}});
+
+// "mostrar no mapa" com o sheet cheio: desce ao meio (o enquadramento já usa a parte livre)
+const mostraMapa=()=>{if(mq.matches&&st===0)ir(1)};
+$("calDay").addEventListener("click",e=>{if(e.target.closest("#calMapa"))mostraMapa()});
+$("btnHoje").addEventListener("click",()=>{const d=new Date(),p=n=>String(n).padStart(2,"0"),hoje=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  if(T.some(t=>t.agI===hoje||t.agR===hoje))mostraMapa()});
+
+// ---- seleção e enquadramento na parte livre ----
+const livre=()=>Math.max(0,Math.min(H-snaps[st],mid));   // quanto o sheet cobre do mapa
+const _select=select;
+select=function(t,pan){
+  _select(t,pan);
+  if(!mq.matches)return;
+  main.scrollTop=0; scrollTo(0,0);
+  depois=null;
+  if(teclado()){antes=1;fichaPend=true;ir(0)}else{ir(1);if(raf)depois=fichaNoTopo;fichaNoTopo()}
+  const ll=[t.lat,t.lon], cob=mid, z=map.getZoom(), alt=map.getSize().y, p=map.latLngToContainerPoint(ll);
+  if(pan||p.y>alt-cob-40||p.y<40||p.x<30||p.x>map.getSize().x-30)
+    map.setView(map.unproject(map.project(ll,z).add([0,cob/2]),z),z,{animate:false});
+};
+window.__pz.select=select;
+zoomShown=function(){
+  const p=T.filter(t=>layer.hasLayer(t.mk)).map(t=>[t.lat,t.lon]); if(!p.length)return;
+  const o={maxZoom:17}; if(mq.matches){medir();o.paddingBottomRight=[0,livre()]}
+  map.fitBounds(L.latLngBounds(p).pad(.05),o);
+};
+
+// ---- fechar a ficha ----
+$("detClose").addEventListener("click",()=>{
+  const old=sel; sel=null; depois=null;
+  if(old){old.mk.setStyle(style(old));old.mk.setRadius(style(old).radius)}
+  drawLinks(null); icons();
+  $("detailWrap").hidden=true; body.scrollTop=0;
+  (mq.matches?grab:$("q")).focus({preventScroll:true});
+});
+
+// ---- menu Arquivos ----
+const files=$("files"), bf=$("btnFiles");
+const menu=abre=>{files.classList.toggle("open",abre);bf.setAttribute("aria-expanded",String(abre))};
+bf.addEventListener("click",()=>menu(!files.classList.contains("open")));
+document.addEventListener("pointerdown",e=>{if(!files.contains(e.target))menu(false)},true);
+// na captura: com menu e calendário abertos, o Esc fecha só o menu
+addEventListener("keydown",e=>{if(e.key==="Escape"&&files.classList.contains("open")){e.stopImmediatePropagation();menu(false);bf.focus()}},true);
+$("filesMenu").addEventListener("click",e=>{if(e.target.closest("button"))menu(false)});
+
+if(mq.matches){arruma();zoomShown()}
+})();
+(()=>{
+"use strict";
+const KT="palmas_zero_tema", raiz=document.documentElement, mq=matchMedia("(prefers-color-scheme: dark)"), bt=$("btnTema");
+const escuro=()=>raiz.dataset.theme==="dark";
+let escolha=null; try{escolha=localStorage.getItem(KT)}catch(e){}
+// filtro do mapa escuro é só CSS: marca a camada Ruas (a classe volta sozinha quando ela é religada)
+osm.options.className="pz-osm"; if(osm.getContainer())osm.getContainer().classList.add("pz-osm");
+// anel dos pontos: no escuro o selecionado é claro e os demais escuros
+const _style=style;
+style=function(t){const o=_style(t); if(escuro()&&o.weight)o.color=t===sel?"#fff":"#10151b"; return o};
+const pontos=()=>T.forEach(t=>t.mk.setStyle(style(t)));
+const rotulo=()=>{bt.textContent=escuro()?"Modo claro":"Modo escuro"};
+const aplica=d=>{raiz.dataset.theme=d?"dark":"light";rotulo();pontos()};
+bt.addEventListener("click",()=>{
+  const d=!escuro(); escolha=d?"escuro":"claro";
+  try{localStorage.setItem(KT,escolha)}catch(e){}
+  aplica(d);
+});
+mq.addEventListener("change",()=>{if(escolha!=="claro"&&escolha!=="escuro")aplica(mq.matches)});
+rotulo(); if(escuro())pontos();
+})();
 </script>
 </body>
 </html>
