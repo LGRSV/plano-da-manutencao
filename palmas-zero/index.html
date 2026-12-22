@@ -818,7 +818,7 @@ th{color:var(--muted);font-weight:600}
       <div class="seg" id="colorBy"><button type="button" data-v="status" class="on">Status</button><button type="button" data-v="resp">Equipe</button><button type="button" data-v="tipo" title="Principais (pais) em ciano e vizinhos casados (filhos) em roxo">Pai/filho</button></div>
       <div id="legTipo" class="hint" hidden><i class="dot" style="background:#8b4513"></i> Principal (pai) &nbsp; <i class="dot" style="background:#7c3aed"></i> Vizinho casado (filho)</div>
     </div>
-    <div class="acts"><button type="button" id="btnHoje" title="Mostra só os transformadores a instalar ou retirar hoje">Agenda de hoje</button><button type="button" id="btnMarcar" title="Marca como Em medição todos os transformadores exibidos no mapa que ainda estão sem leitura">Marcar exibidos em medição</button><button type="button" id="btnZerar" title="Tira a marca Em medição de todos os transformadores. Leituras de corrente já lançadas são mantidas.">Zerar em medição</button><button type="button" id="btnClear">Limpar filtros</button><span class="hint" id="shown"></span></div>
+    <div class="acts"><button type="button" id="btnHoje" title="Mostra só os transformadores a instalar ou retirar hoje">Agenda de hoje</button><button type="button" id="btnZerar" title="Tira a marca Em medição de todos os transformadores. Leituras de corrente já lançadas são mantidas.">Zerar em medição</button><button type="button" id="btnClear">Limpar filtros</button><span class="hint" id="shown"></span></div>
   </section>
   <section>
     <h2>Por equipe</h2>
@@ -979,16 +979,6 @@ $("colorBy").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("btnHoje").addEventListener("click",()=>{const d=new Date(),p=v=>String(v).padStart(2,"0"),iso=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
   if(!T.some(t=>t.agI===iso||t.agR===iso)){toast("Não há instalação nem retirada na agenda para hoje ("+br(iso)+").");return}
   $("fDia").value=iso;$("fAcao").value="";refresh();zoomShown()});
-let armM=false;
-$("btnMarcar").addEventListener("click",()=>{
-  const b=$("btnMarcar"), L=T.filter(t=>layer.hasLayer(t.mk)&&!MED[t.num]);
-  if(!L.length){toast("Nenhum transformador sem leitura entre os exibidos.");return}
-  if(!armM){armM=true;b.textContent="Confirmar: marcar "+L.length;setTimeout(()=>{armM=false;b.textContent="Marcar exibidos em medição"},6000);return}
-  armM=false;b.textContent="Marcar exibidos em medição";
-  const hoje=isoOf(new Date());
-  L.forEach(t=>{MED[t.num]={data:hoje,hora:"",a:null,b:null,c:null,n:null,obs:"",em:true}});
-  const ok=save();refresh();if(sel)renderDetail();if(ok)toast(L.length+" transformadores marcados em medição.");
-});
 let armZ=false;
 $("btnZerar").addEventListener("click",()=>{
   const b=$("btnZerar"), ks=Object.keys(MED).filter(k=>MED[k]&&MED[k].em);
