@@ -33,6 +33,7 @@ jobs:
           cp index.html app.js app.css config.js sw.js manifest.json public/
           mkdir -p public/dados && cp dados/base.json dados/rede.json public/dados/
           mkdir -p public/palmas-zero && cp palmas-zero/index.html public/palmas-zero/
+          mkdir -p public/irredutivel && cp irredutivel/index.html public/irredutivel/
           touch public/.nojekyll
       - name: Enviar
         uses: actions/upload-pages-artifact@v3
