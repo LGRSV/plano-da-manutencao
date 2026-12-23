@@ -800,7 +800,7 @@ th{color:var(--muted);font-weight:600}
     <table id="tblReg"></table>
   </section>
   <section class="hint">
-    <b>Situação</b>: Pendente = nada lançado · Em andamento = parte do checklist lançada · Concluído = os 4 itens verificados sem defeito · Com pendência = algum item com defeito.<br><br>
+    <b>Situação</b>: Pendente = nada lançado · Em andamento = parte do checklist lançada · Concluído = os 4 itens verificados sem defeito · Manutenção = algum item com defeito.<br><br>
     As inspeções e fotos ficam salvas neste navegador. Para juntar os lançamentos de outro aparelho, exporte o CSV lá e importe aqui (as fotos não vão no CSV).
   </section>
 </aside>
@@ -830,7 +830,7 @@ const ITENS=[["termo","Termografia",[["","Não feita"],["ok","OK"],["def","Ponto
   ["pr","Para-raios",[["","Não verificado"],["ok","OK"],["trocado","Trocado"],["def","Precisa trocar"]]],
   ["ater","Aterramento",[["","Não verificado"],["ok","OK"],["def","Fora do padrão"]]],
   ["circ","Inspeção do circuito",[["","Não feita"],["ok","OK"],["def","Com defeito"]]]];
-const ST={pend:{n:"Pendente",c:"#8a94a0"},and:{n:"Em andamento",c:"#3a86d8"},ok:{n:"Concluído",c:"#1e9e57"},def:{n:"Com pendência",c:"#d6293e"}};
+const ST={pend:{n:"Pendente",c:"#8a94a0"},and:{n:"Em andamento",c:"#3a86d8"},ok:{n:"Concluído",c:"#1e9e57"},def:{n:"Manutenção",c:"#d6293e"}};
 const PCOL={P1:"#d6293e",P2:"#e08a00",P3:"#c9a400",P4:"#1e9e57","Sem dado":"#8a94a0"};
 const REGS=[...new Set(T.map(t=>t.reg))].sort();
 const RPAL=["#2b6fd6","#8a3fd1","#0f9b8e","#e08a00","#c2185b","#5d4037","#00838f","#6d7c1f"];
