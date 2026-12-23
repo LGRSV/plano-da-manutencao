@@ -836,6 +836,7 @@ const REGS=[...new Set(T.map(t=>t.reg))].sort();
 const RPAL=["#2b6fd6","#8a3fd1","#0f9b8e","#e08a00","#c2185b","#5d4037","#00838f","#6d7c1f"];
 const RCOL=Object.fromEntries(REGS.map((r,i)=>[r,RPAL[i%RPAL.length]]));
 
+/*STORE_START*/
 // ---- inspeções salvas no navegador ----
 const KEY="irredutivel_inspecoes_v1";
 let INS={};
@@ -849,6 +850,11 @@ let idb=null;
 const idbOpen=()=>new Promise(res=>{try{const r=indexedDB.open("irredutivel_fotos",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 const fotoGet=async n=>{if(!idb)return null;return new Promise(res=>{const q=idb.transaction("f").objectStore("f").get(n);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})};
 const fotoPut=async(n,b)=>{if(!idb)throw 0;return new Promise((res,rej)=>{const tx=idb.transaction("f","readwrite");b?tx.objectStore("f").put(b,n):tx.objectStore("f").delete(n);tx.oncomplete=res;tx.onerror=rej})};
+// interface usada pelo formulário: URL da foto salva e gravação/remoção da foto
+async function fotoURL(n){const b=await fotoGet(n);return b?URL.createObjectURL(b):null}
+async function fotoSave(n,blob,apagar,r){if(blob){await fotoPut(n,blob);r.foto=true}else if(apagar){await fotoPut(n,null);r.foto=false}else r.foto=!!(INS[n]&&INS[n].foto)}
+async function fotoDrop(n){try{await fotoPut(n,null)}catch(e){}}
+/*STORE_END*/
 async function shrink(file){const img=await createImageBitmap(file);const s=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.8))}
 
 // ---- mapa ----
@@ -934,9 +940,9 @@ async function renderDetail(){
    '<div class="fld"><label for="iObs">Observações</label><textarea id="iObs" rows="3" maxlength="500">'+esc(m.obs||"")+'</textarea></div>'+
    '<div class="err" id="dErr"></div><div class="acts"><button class="primary" type="submit">Salvar inspeção</button>'+(INS[t.num]?'<button type="button" class="danger" id="btnDel">Apagar inspeção</button>':'')+'</div></form>';
   let novaFoto=null, apagarFoto=false;
-  const showFoto=async()=>{const b=novaFoto||(apagarFoto?null:await fotoGet(t.num));const box=$("foto");if(!box||sel!==t)return;
+  const showFoto=async()=>{const b=novaFoto?URL.createObjectURL(novaFoto):(apagarFoto?null:await fotoURL(t.num));const box=$("foto");if(!box||sel!==t)return;
     box.innerHTML=b?'<img alt="Foto do transformador '+esc(t.num)+'"><div class="acts" style="margin-top:4px"><button type="button" id="fotoDel">Remover foto</button></div>':"";
-    if(b){box.querySelector("img").src=URL.createObjectURL(b);$("fotoDel").onclick=()=>{novaFoto=null;apagarFoto=true;$("iFoto").value="";showFoto()}}};
+    if(b){box.querySelector("img").src=b;$("fotoDel").onclick=()=>{novaFoto=null;apagarFoto=true;$("iFoto").value="";showFoto()}}};
   showFoto();
   $("iFoto").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{novaFoto=await shrink(f);apagarFoto=false;showFoto()}catch(er){$("dErr").textContent="Não foi possível ler a foto."}});
   $("frm").addEventListener("submit",async e=>{e.preventDefault();
@@ -944,11 +950,11 @@ async function renderDetail(){
     const algum=ITENS.some(([k])=>r[k])||r.obs||novaFoto;
     if(!algum&&!(INS[t.num]&&INS[t.num].foto&&!apagarFoto)){$("dErr").textContent="Preencha pelo menos um item do checklist, uma observação ou uma foto.";return}
     if(!r.data)r.data=isoOf(new Date());
-    try{if(novaFoto){await fotoPut(t.num,novaFoto);r.foto=true}else if(apagarFoto){await fotoPut(t.num,null);r.foto=false}else r.foto=!!(INS[t.num]&&INS[t.num].foto)}
-    catch(er){if(novaFoto){$("dErr").textContent="Não foi possível guardar a foto neste navegador.";return}}
+    try{await fotoSave(t.num,novaFoto,apagarFoto,r)}
+    catch(er){if(novaFoto){$("dErr").textContent="Não foi possível guardar a foto.";return}}
     INS[t.num]=r; if(save()){refresh();renderDetail();toast("Inspeção salva: "+t.num+" · "+ST[status(t)].n)}});
   const del=$("btnDel"); if(del){let armed=false;del.addEventListener("click",async()=>{if(!armed){armed=true;del.textContent="Confirmar: apagar";return}
-    delete INS[t.num]; try{await fotoPut(t.num,null)}catch(e){} save(); refresh(); renderDetail(); toast("Inspeção apagada: "+t.num)})}
+    await fotoDrop(t.num); delete INS[t.num]; save(); refresh(); renderDetail(); toast("Inspeção apagada: "+t.num)})}
 }
 
 // ---- calendário ----
@@ -993,7 +999,7 @@ const xml=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 function toKML(){const sty=Object.entries(ST).map(([k,s])=>{const c=s.c.slice(1);return '<Style id="'+k+'"><IconStyle><color>ff'+c.slice(4,6)+c.slice(2,4)+c.slice(0,2)+'</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>'}).join("");
   const pm=T.map(t=>{const m=INS[t.num]||{};return '<Placemark><name>'+xml(t.num)+'</name><styleUrl>#'+status(t)+'</styleUrl><description>'+xml(t.mun+" · Regional "+t.reg+" · "+t.circ+" · "+fmt(t.kva,1)+" kVA · "+t.prio+(t.rank?" (ranking "+t.rank+")":"")+" · agenda "+br(t.dia)+" "+t.per+" · "+ST[status(t)].n+(m.obs?" · "+m.obs:""))+'</description><Point><coordinates>'+t.lon+','+t.lat+',0</coordinates></Point></Placemark>'}).join("");
   return '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Projeto Irredutível</name>'+sty+pm+'</Document></kml>'}
-function baixar(nome,txt,tipo,msg){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(msg)}
+/*DL_START*/function baixar(nome,txt,tipo,msg){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(msg)}/*DL_END*/
 const stamp=()=>{const d=new Date();return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"_"+pad(d.getHours())+pad(d.getMinutes())};
 $("btnCsv").addEventListener("click",()=>baixar("irredutivel_inspecoes_"+stamp()+".csv",toCSV(),"text/csv;charset=utf-8","CSV gerado com "+Object.keys(INS).length+" inspeções."));
 $("btnKml").addEventListener("click",()=>baixar("irredutivel_"+stamp()+".kml",toKML(),"application/vnd.google-earth.kml+xml","KML gerado. Abra no Google Earth."));
@@ -1019,7 +1025,7 @@ $("fileImp").addEventListener("change",e=>{const f=e.target.files[0];if(!f)retur
   rd.onload=()=>{const r=importCSV(String(rd.result));toast(r.err?r.err:r.add+" novas, "+r.upd+" atualizadas"+(r.unk?", "+r.unk+" com número não cadastrado":"")+".");e.target.value=""};rd.readAsText(f,"utf-8")});
 
 let tt;function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),4500)}
-idbOpen().then(d=>{idb=d});
+/*INIT_START*/idbOpen().then(d=>{idb=d});/*INIT_END*/
 refresh();
 window.__ir={T,status,INS:()=>INS,select,map,toCSV,toKML,importCSV};
 }
