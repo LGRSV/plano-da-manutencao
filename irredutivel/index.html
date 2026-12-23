@@ -834,6 +834,7 @@ const ST={pend:{n:"Pendente",c:"#8a94a0"},and:{n:"Em andamento",c:"#3a86d8"},ok:
 const PCOL={P1:"#d6293e",P2:"#e08a00",P3:"#c9a400",P4:"#1e9e57","Sem dado":"#8a94a0"};
 const REGS=[...new Set(T.map(t=>t.reg))].sort();
 const RPAL=["#2b6fd6","#8a3fd1","#0f9b8e","#e08a00","#c2185b","#5d4037","#00838f","#6d7c1f"];
+const REGS_DATA=[...REGS].sort((a,b)=>{const m=r=>T.filter(t=>t.reg===r).map(t=>t.dia).sort()[0];return m(a)<m(b)?-1:m(a)>m(b)?1:0});
 const RCOL=Object.fromEntries(REGS.map((r,i)=>[r,RPAL[i%RPAL.length]]));
 
 /*STORE_START*/
@@ -908,7 +909,7 @@ function refresh(){
   $("prog").style.width=(base?feito/base*100:0)+"%";
   $("progTxt").textContent=feito+" de "+base+" inspecionados ("+(base?(feito/base*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"0")+"%)";
   $("shown").textContent=shown+" no mapa";
-  $("tblReg").innerHTML="<tr><th>Polo</th><th>Trafos</th><th>Concl.</th><th>Pend.</th><th>Período na agenda</th></tr>"+REGS.map(r=>{const ds=T.filter(t=>t.reg===r).map(t=>t.dia).sort();
+  $("tblReg").innerHTML="<tr><th>Polo</th><th>Trafos</th><th>Concl.</th><th>Pend.</th><th>Período na agenda</th></tr>"+REGS_DATA.map(r=>{const ds=T.filter(t=>t.reg===r).map(t=>t.dia).sort();
     return "<tr><td><i class='dot' style='background:"+RCOL[r]+"'></i> "+esc(r)+"</td><td>"+per[r].tot+"</td><td>"+per[r].ok+"</td><td>"+per[r].def+"</td><td>"+br(ds[0]).slice(0,5)+" a "+br(ds[ds.length-1]).slice(0,5)+"</td></tr>"}).join("");
 }
 function zoomShown(){const p=T.filter(t=>layer.hasLayer(t.mk)).map(t=>[t.lat,t.lon]);if(p.length)map.fitBounds(L.latLngBounds(p).pad(.08),{maxZoom:15})}
